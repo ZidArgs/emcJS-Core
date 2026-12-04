@@ -18,7 +18,7 @@ export default class TypeStorageDataProvider extends AbstractDataProvider {
     constructor(receiver, source, options) {
         super(receiver, options);
         if (source != null && !(source instanceof TypeStorage)) {
-            throw new Error("source must be a ObservableStorage");
+            throw new Error("source must be a TypeStorage");
         }
         /* --- */
         this.#eventManager.set([

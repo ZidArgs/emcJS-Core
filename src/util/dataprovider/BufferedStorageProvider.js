@@ -1,12 +1,12 @@
 import AppStateStorageWrapper from "../../data/state/AppStateStorageWrapper.js";
-import ObservableStorage from "../../data/storage/observable/ObservableStorage.js";
+import BufferedStorage from "../../data/storage/buffered/BufferedStorage.js";
 import EventTargetManager from "../event/EventTargetManager.js";
 import {isObject} from "../helper/CheckType.js";
 import {extractData} from "../helper/collection/ExtractDataFromArray.js";
 import {deepClone} from "../helper/DeepClone.js";
 import AbstractDataProvider from "./AbstractDataProvider.js";
 
-export default class ObservableStorageProvider extends AbstractDataProvider {
+export default class BufferedStorageProvider extends AbstractDataProvider {
 
     #resultSize = 0;
 
@@ -18,8 +18,8 @@ export default class ObservableStorageProvider extends AbstractDataProvider {
 
     constructor(receiver, source, options) {
         super(receiver, options);
-        if (source != null && !(source instanceof ObservableStorage) && !(source instanceof AppStateStorageWrapper)) {
-            throw new Error("source must be a ObservableStorage or AppStateStorageWrapper");
+        if (source != null && !(source instanceof BufferedStorage) && !(source instanceof AppStateStorageWrapper)) {
+            throw new Error("source must be a BufferedStorage or AppStateStorageWrapper");
         }
         /* --- */
         this.#eventManager.set([
@@ -45,8 +45,8 @@ export default class ObservableStorageProvider extends AbstractDataProvider {
     }
 
     setSource(source) {
-        if (!(source != null && source instanceof ObservableStorage) && !(source instanceof AppStateStorageWrapper)) {
-            throw new Error("source must be a ObservableStorage or AppStateStorageWrapper");
+        if (!(source != null && source instanceof BufferedStorage) && !(source instanceof AppStateStorageWrapper)) {
+            throw new Error("source must be a BufferedStorage or AppStateStorageWrapper");
         }
         this.#source = source;
         if (source != null) {

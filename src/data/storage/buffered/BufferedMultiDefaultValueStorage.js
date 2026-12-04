@@ -1,8 +1,8 @@
 
 import {deepClone} from "../../../util/helper/DeepClone.js";
-import ObservableStorage from "./ObservableStorage.js";
+import BufferedStorage from "./BufferedStorage.js";
 
-export default class ObservableMultiDefaultValueStorage extends ObservableStorage {
+export default class BufferedMultiDefaultValueStorage extends BufferedStorage {
 
     #defaults = new Map();
 

@@ -1,5 +1,5 @@
 import EventTargetManager from "../../util/event/EventTargetManager.js";
-import ObservableStorage from "../storage/observable/ObservableStorage.js";
+import BufferedStorage from "../storage/buffered/BufferedStorage.js";
 
 export default class AppStateStorageWrapper extends EventTarget {
 
@@ -16,8 +16,8 @@ export default class AppStateStorageWrapper extends EventTarget {
     #storageEventManager;
 
     constructor(storage) {
-        if (!(storage instanceof ObservableStorage)) {
-            throw new TypeError("wrong type on parameter 1, expected ObservableStorage");
+        if (!(storage instanceof BufferedStorage)) {
+            throw new TypeError("wrong type on parameter 1, expected BufferedStorage");
         }
         /* --- */
         const inst = AppStateStorageWrapper.#getInstance(storage);
@@ -45,7 +45,7 @@ export default class AppStateStorageWrapper extends EventTarget {
         });
         this.#storageEventManager.set("storage::replace_with", (event) => {
             const {newStorage} = event;
-            if (newStorage instanceof ObservableStorage) {
+            if (newStorage instanceof BufferedStorage) {
                 this.#storageEventManager.switchTarget(newStorage);
             }
         });

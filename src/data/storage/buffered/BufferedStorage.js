@@ -1,7 +1,7 @@
 import {isEqual} from "../../../util/helper/Comparator.js";
 import {deepClone} from "../../../util/helper/DeepClone.js";
 
-export default class ObservableStorage extends EventTarget {
+export default class BufferedStorage extends EventTarget {
 
     #baseData = new Map();
 

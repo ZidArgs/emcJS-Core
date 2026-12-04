@@ -1,4 +1,4 @@
-import ObservableStorage from "../storage/observable/ObservableStorage.js";
+import BufferedStorage from "../storage/buffered/BufferedStorage.js";
 import AppStateStorageWrapper from "./AppStateStorageWrapper.js";
 
 const CATEGORY_NAME_REGEX = /^[A-Za-z][A-Za-z0-9_]*$/;
@@ -6,7 +6,7 @@ const CATEGORY_NAME_REGEX = /^[A-Za-z][A-Za-z0-9_]*$/;
 /**
  * Holds multiple storages based on a category system.
  *
- * Initially storages default to {@link ObservableStorage} but through registering any Storage extending {@link ObservableStorage} can be used.
+ * Initially storages default to {@link BufferedStorage} but through registering any Storage extending {@link BufferedStorage} can be used.
  */
 export default class AppState extends EventTarget {
 
@@ -39,7 +39,7 @@ export default class AppState extends EventTarget {
     }
 
     /**
-     * Create a new instance of {@link AppState} and copy all the {@link ObservableStorage}s and data to it.
+     * Create a new instance of {@link AppState} and copy all the {@link BufferedStorage}s and data to it.
      *
      * @returns {AppState} the new AppState with all the Storages and data cloned
      */
@@ -68,7 +68,7 @@ export default class AppState extends EventTarget {
     }
 
     /**
-     * Clears all data from the internal {@link ObservableStorage}s and the meta storage.
+     * Clears all data from the internal {@link BufferedStorage}s and the meta storage.
      */
     purge() {
         this.#meta.clear();
@@ -82,7 +82,7 @@ export default class AppState extends EventTarget {
     }
 
     /**
-     * Returns an object representation of the data of all internal {@link ObservableStorage}s and the meta storage.
+     * Returns an object representation of the data of all internal {@link BufferedStorage}s and the meta storage.
      *
      * @returns {{meta: Object.<string, *>, data: Object.<string, Object.<string, *>>}} an Object containing data of all internal Storages and the meta storage
      */
@@ -104,7 +104,7 @@ export default class AppState extends EventTarget {
     }
 
     /**
-     * Clears and fills the internal {@link ObservableStorage}s and the meta storage with the given data, handling it as a stateload.
+     * Clears and fills the internal {@link BufferedStorage}s and the meta storage with the given data, handling it as a stateload.
      *
      * @param {{meta: Object.<string, *>, data: Object.<string, Object.<string, *>>}} obj an Object containing data for the internal Storages and the meta storage
      */
@@ -138,7 +138,7 @@ export default class AppState extends EventTarget {
     }
 
     /**
-     * Overwrites the internal {@link ObservableStorage}s with the given data, handling it as a stateload.
+     * Overwrites the internal {@link BufferedStorage}s with the given data, handling it as a stateload.
      * Only overwrites the given keys for each respective Storage.
      *
      * @param {Object.<string, Object.<string, *>>} data an Object containing data for the internal Storages
@@ -158,7 +158,7 @@ export default class AppState extends EventTarget {
     }
 
     /**
-     * Overwrites the internal {@link ObservableStorage}s with the given data, handling it as a stateload.
+     * Overwrites the internal {@link BufferedStorage}s with the given data, handling it as a stateload.
      * Clears the respective Storage before writing the data.
      *
      * @param {Object.<string, Object.<string, *>>} data an Object containing data for the internal Storages
@@ -178,9 +178,9 @@ export default class AppState extends EventTarget {
     }
 
     /**
-     * Returns an object representation of the default data of the internal {@link ObservableStorage}s and the meta storage the AppState holds.
+     * Returns an object representation of the default data of the internal {@link BufferedStorage}s and the meta storage the AppState holds.
      *
-     * Additionally the initial data for the internal {@link ObservableStorage}s can be set.
+     * Additionally the initial data for the internal {@link BufferedStorage}s can be set.
      *
      * @param {Object.<string, Object.<string, *>>} [initialData] an Object containing the initial data
      * @returns {{meta: Object.<string, *>, data: Object.<string, Object.<string, *>>}} an Object containing the default data of the internal Storages and the meta storage
@@ -257,14 +257,14 @@ export default class AppState extends EventTarget {
     }
 
     /**
-     * Register an {@link ObservableStorage} or an extended class of it to a specified category if no Storage was previously registered.
-     * This can be used to register custom Storages as the default is always {@link ObservableStorage}.
+     * Register an {@link BufferedStorage} or an extended class of it to a specified category if no Storage was previously registered.
+     * This can be used to register custom Storages as the default is always {@link BufferedStorage}.
      *
      * If a default Storage has already been used, the registration will try to migrate all the data from the default Storage to the
      * newly registered one by serialization/deserialization.
      *
      * @param {string} category the category to register the storage to (matches [A-Za-z][A-Za-z0-9_]*)
-     * @param {ObservableStorage} dataStorage the Storage implementation to register
+     * @param {BufferedStorage} dataStorage the Storage implementation to register
      * @param {string} eventName the event name to listen to for detecting changes (defaults to `change`)
      */
     registerStorage(category, dataStorage, eventName = "change") {
@@ -272,8 +272,8 @@ export default class AppState extends EventTarget {
         if (!CATEGORY_NAME_REGEX.test(storageCategory)) {
             throw new Error(`failed to register storage "${storageCategory}" - category does not match pattern [A-Za-z][A-Za-z0-9_]*`);
         }
-        if (!(dataStorage instanceof ObservableStorage)) {
-            throw new TypeError("unknown storage implementation, expected ObservableStorage");
+        if (!(dataStorage instanceof BufferedStorage)) {
+            throw new TypeError("unknown storage implementation, expected BufferedStorage");
         }
         if (this.#registeredStorages.has(storageCategory)) {
             throw new Error(`storage with name "${storageCategory}" already registered`);
@@ -308,7 +308,7 @@ export default class AppState extends EventTarget {
     }
 
     /**
-     * Checks if a {@link ObservableStorage} has been registered.
+     * Checks if a {@link BufferedStorage} has been registered.
      *
      * @param {string} category the category for which to check the registration (matches [A-Za-z][A-Za-z0-9_]* or empty string)
      * @returns {boolean} `true` if the storage was registered, `false` otherwise
@@ -322,9 +322,9 @@ export default class AppState extends EventTarget {
     }
 
     /**
-     * Returns a {@link AppStateStorageWrapper} containing a {@link ObservableStorage} or an extended class of it registered to a specified category.
+     * Returns a {@link AppStateStorageWrapper} containing a {@link BufferedStorage} or an extended class of it registered to a specified category.
      *
-     * If no {@link ObservableStorage} has been registered or previously requested, it creates a new one and returns a {@link AppStateStorageWrapper} containing the new Storage.
+     * If no {@link BufferedStorage} has been registered or previously requested, it creates a new one and returns a {@link AppStateStorageWrapper} containing the new Storage.
      *
      * @param {string} category the category for which to get the storage for (matches [A-Za-z][A-Za-z0-9_]* or empty string)
      * @returns {AppStateStorageWrapper} an AppStateStorageWrapper with the registered Storage or an default Storage
@@ -340,7 +340,7 @@ export default class AppState extends EventTarget {
         if (this.#requestedStorages.has(storageCategory)) {
             return new AppStateStorageWrapper(this.#requestedStorages.get(storageCategory));
         }
-        const dataStorage = new ObservableStorage();
+        const dataStorage = new BufferedStorage();
         dataStorage.addEventListener("change", this.#getChangeHandler(storageCategory));
         this.#requestedStorages.set(storageCategory, dataStorage);
         return new AppStateStorageWrapper(dataStorage);
@@ -363,7 +363,7 @@ export default class AppState extends EventTarget {
     }
 
     /**
-     * Write data to the {@link ObservableStorage} represented by its category.
+     * Write data to the {@link BufferedStorage} represented by its category.
      *
      * @param {string} category the category of the Storage to write the data to
      * @param {string} key the key to store the data
@@ -381,7 +381,7 @@ export default class AppState extends EventTarget {
     }
 
     /**
-     * Reads data from the {@link ObservableStorage} represented by its category.
+     * Reads data from the {@link BufferedStorage} represented by its category.
      *
      * @param {string} category the category of the Storage to read the data from
      * @param {string} key the key of the data to read
@@ -399,7 +399,7 @@ export default class AppState extends EventTarget {
     }
 
     /**
-     * Returns an object representation of the data of all internal {@link ObservableStorage}s.
+     * Returns an object representation of the data of all internal {@link BufferedStorage}s.
      *
      * @returns {Object.<string, Object.<string, *>>} an Object containing data of all internal Storages
      */
@@ -415,7 +415,7 @@ export default class AppState extends EventTarget {
     }
 
     /**
-     * Returns the data of the specified internal {@link ObservableStorage}.
+     * Returns the data of the specified internal {@link BufferedStorage}.
      *
      * @param {string} category the category of the Storage to read the data from
      * @returns {Object.<string, *>} the data of the specified internal Storage
@@ -429,7 +429,7 @@ export default class AppState extends EventTarget {
     }
 
     /**
-     * Returns an object representation of the data of the specified internal {@link ObservableStorage}s.
+     * Returns an object representation of the data of the specified internal {@link BufferedStorage}s.
      *
      * @param {string} categories the categories of the Storages to read the data from
      * @returns {Object.<string, Object.<string, *>>} an Object containing data of the specified internal Storages
@@ -446,7 +446,7 @@ export default class AppState extends EventTarget {
     }
 
     /**
-     * Delete data from the {@link ObservableStorage} represented by its category.
+     * Delete data from the {@link BufferedStorage} represented by its category.
      *
      * @param {string} category the category of the Storage to delete the data from
      * @param {string} key the key of the data to delete

@@ -1,15 +1,23 @@
-import {isEqual} from "../../../util/helper/Comparator.js";
-import {deepClone} from "../../../util/helper/DeepClone.js";
+import {isEqual} from "../../util/helper/Comparator.js";
+import {deepClone} from "../../util/helper/DeepClone.js";
 
-class MemoryStorage extends EventTarget {
+const INSTANCES = new Map();
+
+export default class MemoryStorage extends EventTarget {
 
     #storage = new Map();
 
+    constructor(name) {
+        if (INSTANCES.has(name)) {
+            return INSTANCES.get(name);
+        }
+        super();
+        INSTANCES.set(name, this);
+    }
+
     set(key, value) {
-        const oldValue = this.#storage.get(key);
-        if (!isEqual(oldValue, value)) {
-            const clonedValue = deepClone(value);
-            this.#storage.set(key, clonedValue);
+        if (this.#setValue(key, value)) {
+            const oldValue = this.#storage.get(key);
             // change event
             const ev = new Event("change");
             ev.data = {[key]: value};
@@ -53,7 +61,6 @@ class MemoryStorage extends EventTarget {
         this.#storage.clear();
         // clear event
         const ev = new Event("clear");
-        ev.data = this.getAll();
         this.dispatchEvent(ev);
     }
 
@@ -70,10 +77,8 @@ class MemoryStorage extends EventTarget {
         const changes = {};
         for (const key in data) {
             const newValue = data[key];
-            const oldValue = this.get(key);
-            if (!isEqual(oldValue, newValue)) {
-                const clonedValue = deepClone(newValue);
-                this.#storage.set(key, clonedValue);
+            if (this.#setValue(key, newValue)) {
+                const oldValue = this.get(key);
                 values[key] = newValue;
                 changes[key] = {
                     oldValue,
@@ -104,52 +109,32 @@ class MemoryStorage extends EventTarget {
     }
 
     deserialize(data = {}) {
+        this.#storage.clear();
         const values = {};
-        const changes = {};
-        const unused = new Set(this.#storage.keys());
         for (const key in data) {
-            unused.delete(key);
             const newValue = data[key];
-            const oldValue = this.get(key);
-            if (!isEqual(oldValue, newValue)) {
-                if (newValue == null) {
-                    this.#storage.delete(key);
-                    values[key] = null;
-                    changes[key] = {
-                        oldValue,
-                        newValue: null
-                    };
-                } else {
-                    const clonedValue = deepClone(newValue);
-                    this.#storage.set(key, clonedValue);
-                    values[key] = newValue;
-                    changes[key] = {
-                        oldValue,
-                        newValue
-                    };
-                }
+            if (this.#setValue(key, newValue)) {
+                values[key] = newValue;
             }
         }
-        for (const key of unused) {
-            const oldValue = this.get(key);
-            if (oldValue != null) {
+        // load event
+        const ev = new Event("load");
+        ev.data = values;
+        this.dispatchEvent(ev);
+    }
+
+    #setValue(key, value) {
+        const oldValue = this.#storage.get(key);
+        if (!isEqual(oldValue, value)) {
+            if (value == null) {
                 this.#storage.delete(key);
-                values[key] = null;
-                changes[key] = {
-                    oldValue,
-                    newValue: null
-                };
+            } else {
+                const clonedValue = deepClone(value);
+                this.#storage.set(key, clonedValue);
             }
+            return true;
         }
-        if (Object.keys(values).length) {
-            // change event
-            const ev = new Event("change");
-            ev.data = values;
-            ev.changes = changes;
-            this.dispatchEvent(ev);
-        }
+        return false;
     }
 
 }
-
-export default new MemoryStorage;

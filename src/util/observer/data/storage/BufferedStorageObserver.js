@@ -1,10 +1,10 @@
 import AppStateStorageWrapper from "../../../../data/state/AppStateStorageWrapper.js";
-import ObservableStorage from "../../../../data/storage/observable/ObservableStorage.js";
+import BufferedStorage from "../../../../data/storage/buffered/BufferedStorage.js";
 import {debounce} from "../../../Debouncer.js";
 import EventTargetManager from "../../../event/EventTargetManager.js";
 import {isEqual} from "../../../helper/Comparator.js";
 
-export default class ObservableStorageObserver extends EventTarget {
+export default class BufferedStorageObserver extends EventTarget {
 
     static #instances = new Map();
 
@@ -31,14 +31,14 @@ export default class ObservableStorageObserver extends EventTarget {
     #value;
 
     constructor(storage, key) {
-        if (!(storage instanceof ObservableStorage) && !(storage instanceof AppStateStorageWrapper)) {
+        if (!(storage instanceof BufferedStorage) && !(storage instanceof AppStateStorageWrapper)) {
             throw new TypeError("wrong type on parameter 1, expected ObservableStorage or AppStateStorageWrapper");
         }
         if (key != null && typeof key !== "string") {
             throw new TypeError("wrong type on parameter 2, expected string");
         }
         /* --- */
-        const inst = ObservableStorageObserver.#getInstance(storage, key);
+        const inst = BufferedStorageObserver.#getInstance(storage, key);
         if (inst != null) {
             return inst;
         }
@@ -68,13 +68,13 @@ export default class ObservableStorageObserver extends EventTarget {
         });
         this.#storageEventManager.set("storage::replace_with", (event) => {
             const {newStorage} = event;
-            if (newStorage instanceof ObservableStorage) {
+            if (newStorage instanceof BufferedStorage) {
                 this.#storageEventManager.switchTarget(newStorage);
                 this.#updateValue(newStorage.get(key));
             }
         });
         /* --- */
-        ObservableStorageObserver.#setInstance(storage, key, this);
+        BufferedStorageObserver.#setInstance(storage, key, this);
     }
 
     set active(value) {

@@ -1,7 +1,7 @@
 
-import ObservableStorage from "./ObservableStorage.js";
+import BufferedStorage from "./BufferedStorage.js";
 
-export default class ObservableDefaultValueStorage extends ObservableStorage {
+export default class BufferedDefaultValueStorage extends BufferedStorage {
 
     #defaultValue;
 

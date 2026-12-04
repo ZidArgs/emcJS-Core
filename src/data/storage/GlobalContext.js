@@ -1,5 +1,4 @@
-// frameworks
-import Context from "../Context.js";
+import Context from "./Context.js";
 
 const GlobalContext = new Context();
 globalThis.GlobalContext = GlobalContext;
